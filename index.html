@@ -16,14 +16,14 @@
       if (s !== 'term') { s = 'term'; intro = true; localStorage.setItem('kp-style', 'term'); }
     }
   } catch (e) { /* хранилище недоступно */ }
-  if (s !== 'paper' && s !== 'vhs' && s !== 'term') s = 'term';
+  if (s !== 'paper' && s !== 'vhs' && s !== 'term' && s !== 'vinyl') s = 'term';
   r.setAttribute('data-style', s);
   r.setAttribute('data-fx', fx === 'off' ? 'off' : 'on');
   window.kpTermIntro = intro;
   if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
   var dk = t === 'dark' || (t !== 'light' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   r.setAttribute('data-mode', dk ? 'dark' : 'light');
-  var C = s === 'vhs' ? ['#2A2731', '#17181D'] : s === 'term' ? ['#F4ECDC', '#25201A'] : ['#FBFCFE', '#1E2C26'];
+  var C = s === 'vhs' ? ['#2A2731', '#17181D'] : s === 'term' ? ['#F4ECDC', '#25201A'] : s === 'vinyl' ? ['#FBF0E1', '#17292C'] : ['#FBFCFE', '#1E2C26'];
   var m = document.querySelectorAll('meta[name="theme-color"]');
   if (m[0]) m[0].setAttribute('content', t === 'dark' ? C[1] : C[0]);
   if (m[1]) m[1].setAttribute('content', t === 'light' ? C[0] : C[1]);
@@ -36,7 +36,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='22' rx='3' fill='%23FBFCFE' stroke='%232441A6' stroke-width='2'/%3E%3Cpath d='M4 12h24' stroke='%232441A6' stroke-width='2'/%3E%3Cpath d='M10 3v6M22 3v6' stroke='%232441A6' stroke-width='2' stroke-linecap='round'/%3E%3Cellipse cx='16' cy='20' rx='6' ry='4.4' fill='none' stroke='%23CF3135' stroke-width='1.8' transform='rotate(-10 16 20)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=PT+Serif:wght@400;700&family=Pixelify+Sans:wght@400..700&family=VT323&family=IBM+Plex+Mono:wght@400;500;600;700&family=Caveat:wght@500..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=PT+Serif:wght@400;700&family=Pixelify+Sans:wght@400..700&family=VT323&family=IBM+Plex+Mono:wght@400;500;600;700&family=Caveat:wght@500..700&family=Dela+Gothic+One&family=Pacifico&display=swap">
 <style>
 /* Layout: тетрадь в клетку. Липкая шапка; слева ось пар по расписанию звонков за красной линией полей; на телефоне формы выезжают снизу. */
 :root {
@@ -907,6 +907,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
 <link rel="stylesheet" href="themes/paper.css">
 <link rel="stylesheet" href="themes/vhs.css">
 <link rel="stylesheet" href="themes/term.css">
+<link rel="stylesheet" href="themes/vinyl.css">
 </head>
 <body>
 <noscript><p class="noscript">Для работы календаря включите JavaScript в браузере.</p></noscript>
@@ -1088,13 +1089,15 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     cassette: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2"/><circle cx="8.5" cy="11" r="2.2"/><circle cx="15.5" cy="11" r="2.2"/><path d="M8.5 13.2h7M6.5 18.5l1.6-2.6h7.8l1.6 2.6"/></svg>',
     notebook: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M12.5 8h3.5M12.5 11.5h3.5"/></svg>',
-    terminal: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 8.5l2.5 2L7 12.5M11.5 12.5H15M9 20h6"/></svg>'
+    terminal: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M7 8.5l2.5 2L7 12.5M11.5 12.5H15M9 20h6"/></svg>',
+    vinyl: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 5.6a6.4 6.4 0 0 1 6.4 6.4M5.6 12a6.4 6.4 0 0 0 6.4 6.4" stroke-width="1.4" opacity="0.75"/><circle cx="12" cy="12" r="0.6" fill="currentColor" stroke="none"/></svg>'
   };
-  var STYLE_ORDER = ['paper', 'vhs', 'term'];
+  var STYLE_ORDER = ['paper', 'vhs', 'term', 'vinyl'];
   var STYLES = {
     paper: { name: 'Оригинальный', icon: ICON.notebook, color: ['#FBFCFE', '#1E2C26'] },
     vhs: { name: 'Видеокассета', icon: ICON.cassette, color: ['#2A2731', '#17181D'] },
-    term: { name: 'Ночной терминал', icon: ICON.terminal, color: ['#F4ECDC', '#25201A'] }
+    term: { name: 'Ночной терминал', icon: ICON.terminal, color: ['#F4ECDC', '#25201A'] },
+    vinyl: { name: 'Пластинка', icon: ICON.vinyl, color: ['#FBF0E1', '#17292C'] }
   };
 
   /* ---------- даты и строки ---------- */
@@ -1296,7 +1299,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
   function styleToast(v) { toast(v === 'paper' ? 'Включён оригинальный дизайн' : 'Включена тема «' + STYLES[v].name + '»'); }
   /* эффект плёнки (видеокассета) и экрана (терминал): развёртка, помехи, свечение */
   function fxOn() { return document.documentElement.getAttribute('data-fx') !== 'off'; }
-  function fxName() { return curStyle() === 'term' ? 'Эффект экрана' : 'Эффект плёнки'; }
+  function fxName() { var st = curStyle(); return st === 'term' ? 'Эффект экрана' : st === 'vinyl' ? 'Эффект света' : 'Эффект плёнки'; }
   function setFx(on, quiet) {
     lsSet(LS_FX, on ? 'on' : 'off');
     document.documentElement.setAttribute('data-fx', on ? 'on' : 'off');
@@ -3024,8 +3027,8 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
         return '<button type="button" data-theme-set="' + x[0] + '" data-fk="th:' + x[0] + '" aria-pressed="' + (theme === x[0]) + '">' + x[1] + '</button>';
       }).join('') + '</div>'
       + '</div>'
-      + '<label class="check"><input id="s-fx" type="checkbox" data-fk="fx"' + (fxOn() ? ' checked' : '') + '><span>Эффект плёнки и экрана</span></label>'
-      + '<p class="hint">Строки развёртки, помехи и свечение в темах «Видеокассета» и «Ночной терминал». Выключите, если мешает читать.</p>'
+      + '<label class="check"><input id="s-fx" type="checkbox" data-fk="fx"' + (fxOn() ? ' checked' : '') + '><span>Эффекты плёнки, экрана и света</span></label>'
+      + '<p class="hint">Строки развёртки, помехи и свечение в темах «Видеокассета» и «Ночной терминал», солнечные полосы и неоновая дымка в теме «Пластинка». Выключите, если мешает читать.</p>'
       + '</section>';
     h += '<section class="set"><h3 class="lbl">Резервная копия</h3>'
       + '<p class="hint">Файл со всеми записями и настройками. Пригодится, чтобы сохранить копию или перенести календарь без синхронизации.</p>'

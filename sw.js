@@ -9,7 +9,7 @@
 
 var APP = 'kalendar-app-v1';
 var EXT = 'kalendar-ext-v1';
-var CORE = ['./', './index.html', './themes/paper.css', './themes/vhs.css', './themes/term.css', './apple-touch-icon.png'];
+var CORE = ['./', './index.html', './themes/paper.css', './themes/vhs.css', './themes/term.css', './themes/vinyl.css', './apple-touch-icon.png'];
 var WAIT = 2500; // сколько ждать сеть, прежде чем открыть сохранённое
 var slowUntil = 0; // сеть только что не успела ответить — остальные файлы страницы почти не ждём
 
