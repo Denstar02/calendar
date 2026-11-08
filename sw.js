@@ -9,7 +9,7 @@
 
 var APP = 'kalendar-app-v1';
 var EXT = 'kalendar-ext-v1';
-var CORE = ['./', './index.html', './themes/paper.css', './themes/vhs.css', './themes/term.css', './themes/vinyl.css', './apple-touch-icon.png'];
+var CORE = ['./', './index.html', './themes/paper.css', './themes/vhs.css', './themes/term.css', './themes/vinyl.css', './themes/tokyo.css', './apple-touch-icon.png'];
 var WAIT = 2500; // сколько ждать сеть, прежде чем открыть сохранённое
 var slowUntil = 0; // сеть только что не успела ответить — остальные файлы страницы почти не ждём
 
@@ -128,6 +128,15 @@ self.addEventListener('message', function (e) {
     return Promise.all(d.urls.slice(0, 200).map(function (u) {
       var url;
       try { url = new URL(u); } catch (err) { return null; }
+      // свои картинки тем (фоны) — в кэш сайта
+      if (url.origin === self.location.origin && /\/themes\/[^?]+\.(webp|png|jpg|jpeg)$/.test(url.pathname)) {
+        return caches.open(APP).then(function (a) {
+          return a.match(u).then(function (hit) {
+            if (hit) return null;
+            return fetch(u).then(function (res) { if (res && res.ok) return a.put(u, res); return null; }).catch(function () { return null; });
+          });
+        });
+      }
       if (isFontCss(url)) {
         // CSS проверяем всегда: из него берутся все файлы шрифтов
         return fetchExt(u).then(function (res) { return keepFontCss(u, res); }).catch(function () { return null; });

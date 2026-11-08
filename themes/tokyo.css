@@ -1,0 +1,666 @@
+/* Тема «Вечерний Токио» (Japanese Nostalgia / Tokyo Retro, конец 90-х — начало 2000-х).
+   Ночью — кафе-кисатэн с неоновыми вывесками и огнями города за окном, днём — маленький книжный
+   магазинчик в лучах закатного солнца. Календарь лежит на полупрозрачных табличках поверх фона.
+
+   Файл подключается в index.html и действует, только когда выбрана эта тема
+   (у страницы атрибут data-style="tokyo"), поэтому правки здесь не задевают другие темы.
+   Шрифты темы (Manrope и Noto Sans JP) загружаются, только когда она выбрана.
+
+   Как устроен файл:
+   1. Цвета, шрифты и фон светлого варианта — блок html:root[data-style="tokyo"] { … }.
+   2. Тёмный вариант записан дважды: для «Авто» при тёмной системе (@media prefers-color-scheme: dark)
+      и для явного выбора «Тёмная» ([data-theme="dark"]). Меняя тёмный цвет, меняйте его в обоих блоках.
+   3. Дальше — правила оформления: фон, вывеска-шапка, таблички, карточки, месяц, неделя, нижняя панель,
+      японские надписи, анимации.
+   Фоновые картинки — в папке themes/tokyo/ (свои иллюстрации; можно заменить своими фото с теми же именами):
+   night-land.webp и night-port.webp — ночь (для широкого и узкого экрана), sunset-*.webp — закат.
+   --chrome-light и --chrome-dark — цвет полосы браузера на телефоне. Название и значок — в index.html (STYLES). */
+
+/* ---------- светлая: магазинчик на закате ---------- */
+html:root[data-style="tokyo"] {
+  --chrome-light: #102F32;
+  --chrome-dark: #0B2225;
+  --paper: #F7EBDA;
+  --paper-2: #EEDCC3;
+  --paper-3: #E3C9A4;
+  --sheet: #FBF3E8;
+  --rule: rgba(48, 35, 31, 0.1);
+  --rule-2: rgba(48, 35, 31, 0.19);
+  --band: rgba(22, 77, 73, 0.035);
+  --band-hover: rgba(22, 77, 73, 0.08);
+  --today-col: rgba(232, 138, 67, 0.1);
+  --ink: #30231F;
+  --ink-2: #5C4535;
+  --ink-3: #765C48;
+  --pen: #164D49;
+  --pen-ink: #F6E8D2;
+  --pen-soft: rgba(22, 77, 73, 0.11);
+  --red: #C23A30;
+  --red-line: rgba(194, 58, 48, 0.45);
+  --red-soft: rgba(194, 58, 48, 0.08);
+  --ok: #2F7A4A;
+  --warn: #A8650E;
+  --toast-bg: #102F32;
+  --toast-fg: #F0DCC0;
+  --toast-act: #F4B76A;
+  --shadow: 0 1px 2px rgba(48, 35, 31, 0.08), 0 14px 34px rgba(48, 35, 31, 0.22);
+  --backdrop: rgba(16, 47, 50, 0.45);
+  --hl-lec: rgba(244, 183, 106, 0.34);
+  --hl-lec-ink: #7A4A06;
+  --hl-pr: rgba(66, 170, 140, 0.24);
+  --hl-pr-ink: #145A4C;
+  --hl-sem: rgba(70, 140, 200, 0.22);
+  --hl-sem-ink: #1E5486;
+  --hl-lab: rgba(241, 107, 98, 0.22);
+  --hl-lab-ink: #9C2A24;
+  --hl-con: rgba(232, 138, 67, 0.26);
+  --hl-con-ink: #8A4400;
+  --hl-zach: rgba(150, 112, 222, 0.22);
+  --hl-zach-ink: #53349C;
+  --hl-exam: rgba(214, 60, 52, 0.24);
+  --hl-exam-ink: #9C2219;
+  --cat-dept: #2A5C86;
+  --cat-meet: #6A5A4E;
+  --cat-sci: #146F68;
+  --cat-stud: #85408E;
+  --cat-pers: #A4561A;
+  --cat-shop: #2E7D3A;
+  --cat-other: #6E6259;
+  --font-display: "Noto Sans JP", "Manrope", "Golos Text", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-ui: "Manrope", "Golos Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --jp: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  /* фон и таблички */
+  --scene: url("tokyo/sunset-land.webp");
+  --scene-port: url("tokyo/sunset-port.webp");
+  --scene-veil: linear-gradient(180deg, rgba(16, 47, 50, 0.12) 0%, rgba(255, 236, 210, 0.1) 30%, rgba(255, 236, 210, 0.22) 100%);
+  --glass: rgba(251, 242, 229, 0.86);
+  --glass-strong: rgba(251, 243, 232, 0.96);
+  --glass-line: rgba(48, 35, 31, 0.13);
+  --plate-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px -2px rgba(80, 36, 10, 0.2), 0 20px 38px -22px rgba(80, 36, 10, 0.6);
+  --enamel: #FFF8EE;
+  --screw: rgba(48, 35, 31, 0.32);
+  --badge-bg: #FFF8EE;
+  --badge-ring: #164D49;
+  --badge-ink: #164D49;
+  --weekend: rgba(232, 138, 67, 0.07);
+  --out: rgba(48, 35, 31, 0.04);
+  /* вывеска (шапка и нижняя панель) — тёмная бирюза в обоих вариантах */
+  --sign-bg: rgba(16, 47, 50, 0.9);
+  --sign-ink: #F0DCC0;
+  --sign-ink-2: #BFCDC4;
+  --sign-ink-3: #8FA8A0;
+  --sign-line: #F4B76A;
+  --title: #F4B76A;
+  --title-glow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 0 16px rgba(244, 183, 106, 0.35);
+  --coral: #E25A50;
+  --cyan: #42D6C8;
+  --amber: #E88A43;
+  /* «сейчас» */
+  --hero-bg: radial-gradient(120% 90% at 100% 0%, rgba(232, 138, 67, 0.3), rgba(232, 138, 67, 0) 55%), linear-gradient(160deg, #FFF7EB 0%, #F8E5C9 100%);
+  --hero-line: rgba(22, 77, 73, 0.28);
+  --hero-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 22px 40px -22px rgba(120, 50, 10, 0.65);
+  --hero-title: #30231F;
+  --hero-title-glow: none;
+  --bar-fill: linear-gradient(90deg, #E88A43, #E25A50);
+  --sel-bg: #164D49;
+  --sel-ink: #F6E8D2;
+  --sel-ring: none;
+  --sheet-bg: rgba(251, 243, 232, 0.97);
+  --in-bg: #FFFBF5;
+  color-scheme: light;
+  font-synthesis: none;
+}
+
+/* ---------- тёмная: ночное кафе ---------- */
+@media (prefers-color-scheme: dark) {
+  html:root[data-style="tokyo"]:not([data-theme="light"]) {
+    --paper: #0F2A2D;
+    --paper-2: #153739;
+    --paper-3: #1D4648;
+    --sheet: #102F32;
+    --rule: rgba(240, 220, 192, 0.08);
+    --rule-2: rgba(240, 220, 192, 0.17);
+    --band: rgba(66, 214, 200, 0.03);
+    --band-hover: rgba(66, 214, 200, 0.09);
+    --today-col: rgba(241, 107, 98, 0.08);
+    --ink: #F0DCC0;
+    --ink-2: #CBBDA8;
+    --ink-3: #93A59F;
+    --pen: #42D6C8;
+    --pen-ink: #082022;
+    --pen-soft: rgba(66, 214, 200, 0.14);
+    --red: #FF7B70;
+    --red-line: rgba(255, 123, 112, 0.5);
+    --red-soft: rgba(255, 123, 112, 0.12);
+    --ok: #79DDA0;
+    --warn: #F4B76A;
+    --toast-bg: #F0DCC0;
+    --toast-fg: #102F32;
+    --toast-act: #B23A30;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 38px rgba(0, 0, 0, 0.55);
+    --backdrop: rgba(3, 12, 13, 0.6);
+    --hl-lec: rgba(244, 183, 106, 0.22);
+    --hl-lec-ink: #F7C987;
+    --hl-pr: rgba(66, 214, 200, 0.18);
+    --hl-pr-ink: #7FE6DA;
+    --hl-sem: rgba(110, 170, 255, 0.2);
+    --hl-sem-ink: #A9CBFF;
+    --hl-lab: rgba(241, 107, 98, 0.22);
+    --hl-lab-ink: #FF9C93;
+    --hl-con: rgba(232, 138, 67, 0.24);
+    --hl-con-ink: #F6B27C;
+    --hl-zach: rgba(170, 140, 255, 0.22);
+    --hl-zach-ink: #C9B8FF;
+    --hl-exam: rgba(255, 100, 90, 0.24);
+    --hl-exam-ink: #FF9E95;
+    --cat-dept: #8DB6FF;
+    --cat-meet: #B6C2C4;
+    --cat-sci: #5FD9CE;
+    --cat-stud: #D6A0EE;
+    --cat-pers: #F2B66E;
+    --cat-shop: #7FD891;
+    --cat-other: #A7B4AE;
+    --scene: url("tokyo/night-land.webp");
+    --scene-port: url("tokyo/night-port.webp");
+    --scene-veil: linear-gradient(180deg, rgba(5, 16, 18, 0.4) 0%, rgba(5, 16, 18, 0.12) 32%, rgba(5, 16, 18, 0.28) 72%, rgba(5, 16, 18, 0.6) 100%);
+    --glass: rgba(9, 30, 33, 0.8);
+    --glass-strong: rgba(8, 27, 30, 0.93);
+    --glass-line: rgba(66, 214, 200, 0.17);
+    --plate-shadow: inset 0 1px 0 rgba(240, 220, 192, 0.06), 0 22px 40px -18px rgba(0, 0, 0, 0.75);
+    --enamel: rgba(17, 50, 53, 0.94);
+    --screw: rgba(240, 220, 192, 0.3);
+    --badge-bg: #F0DCC0;
+    --badge-ring: #42D6C8;
+    --badge-ink: #102F32;
+    --weekend: rgba(241, 107, 98, 0.06);
+    --out: rgba(0, 0, 0, 0.16);
+    --sign-bg: rgba(7, 25, 28, 0.84);
+    --sign-line: #42D6C8;
+    --title: #FFEDE8;
+    --title-glow: 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px rgba(241, 107, 98, 0.95), 0 0 26px rgba(241, 107, 98, 0.55);
+    --coral: #F16B62;
+    --amber: #F4B76A;
+    --hero-bg: radial-gradient(120% 90% at 100% 0%, rgba(241, 107, 98, 0.24), rgba(241, 107, 98, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(66, 214, 200, 0.18), rgba(66, 214, 200, 0) 60%), rgba(9, 30, 33, 0.88);
+    --hero-line: rgba(66, 214, 200, 0.38);
+    --hero-shadow: 0 0 0 1px rgba(66, 214, 200, 0.08), 0 0 30px rgba(66, 214, 200, 0.16), 0 26px 44px -22px rgba(0, 0, 0, 0.85);
+    --hero-title: #FFF3E6;
+    --hero-title-glow: 0 0 14px rgba(244, 183, 106, 0.3);
+    --bar-fill: linear-gradient(90deg, #42D6C8, #F4B76A);
+    --sel-bg: rgba(66, 214, 200, 0.16);
+    --sel-ink: #F0DCC0;
+    --sel-ring: inset 0 0 0 1.5px #42D6C8, 0 0 16px rgba(66, 214, 200, 0.35);
+    --sheet-bg: rgba(10, 32, 35, 0.96);
+    --in-bg: rgba(5, 20, 22, 0.6);
+    color-scheme: dark;
+  }
+}
+html:root[data-style="tokyo"][data-theme="dark"] {
+  --paper: #0F2A2D;
+  --paper-2: #153739;
+  --paper-3: #1D4648;
+  --sheet: #102F32;
+  --rule: rgba(240, 220, 192, 0.08);
+  --rule-2: rgba(240, 220, 192, 0.17);
+  --band: rgba(66, 214, 200, 0.03);
+  --band-hover: rgba(66, 214, 200, 0.09);
+  --today-col: rgba(241, 107, 98, 0.08);
+  --ink: #F0DCC0;
+  --ink-2: #CBBDA8;
+  --ink-3: #93A59F;
+  --pen: #42D6C8;
+  --pen-ink: #082022;
+  --pen-soft: rgba(66, 214, 200, 0.14);
+  --red: #FF7B70;
+  --red-line: rgba(255, 123, 112, 0.5);
+  --red-soft: rgba(255, 123, 112, 0.12);
+  --ok: #79DDA0;
+  --warn: #F4B76A;
+  --toast-bg: #F0DCC0;
+  --toast-fg: #102F32;
+  --toast-act: #B23A30;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 38px rgba(0, 0, 0, 0.55);
+  --backdrop: rgba(3, 12, 13, 0.6);
+  --hl-lec: rgba(244, 183, 106, 0.22);
+  --hl-lec-ink: #F7C987;
+  --hl-pr: rgba(66, 214, 200, 0.18);
+  --hl-pr-ink: #7FE6DA;
+  --hl-sem: rgba(110, 170, 255, 0.2);
+  --hl-sem-ink: #A9CBFF;
+  --hl-lab: rgba(241, 107, 98, 0.22);
+  --hl-lab-ink: #FF9C93;
+  --hl-con: rgba(232, 138, 67, 0.24);
+  --hl-con-ink: #F6B27C;
+  --hl-zach: rgba(170, 140, 255, 0.22);
+  --hl-zach-ink: #C9B8FF;
+  --hl-exam: rgba(255, 100, 90, 0.24);
+  --hl-exam-ink: #FF9E95;
+  --cat-dept: #8DB6FF;
+  --cat-meet: #B6C2C4;
+  --cat-sci: #5FD9CE;
+  --cat-stud: #D6A0EE;
+  --cat-pers: #F2B66E;
+  --cat-shop: #7FD891;
+  --cat-other: #A7B4AE;
+  --scene: url("tokyo/night-land.webp");
+  --scene-port: url("tokyo/night-port.webp");
+  --scene-veil: linear-gradient(180deg, rgba(5, 16, 18, 0.4) 0%, rgba(5, 16, 18, 0.12) 32%, rgba(5, 16, 18, 0.28) 72%, rgba(5, 16, 18, 0.6) 100%);
+  --glass: rgba(9, 30, 33, 0.8);
+  --glass-strong: rgba(8, 27, 30, 0.93);
+  --glass-line: rgba(66, 214, 200, 0.17);
+  --plate-shadow: inset 0 1px 0 rgba(240, 220, 192, 0.06), 0 22px 40px -18px rgba(0, 0, 0, 0.75);
+  --enamel: rgba(17, 50, 53, 0.94);
+  --screw: rgba(240, 220, 192, 0.3);
+  --badge-bg: #F0DCC0;
+  --badge-ring: #42D6C8;
+  --badge-ink: #102F32;
+  --weekend: rgba(241, 107, 98, 0.06);
+  --out: rgba(0, 0, 0, 0.16);
+  --sign-bg: rgba(7, 25, 28, 0.84);
+  --sign-line: #42D6C8;
+  --title: #FFEDE8;
+  --title-glow: 0 0 2px rgba(255, 255, 255, 0.5), 0 0 10px rgba(241, 107, 98, 0.95), 0 0 26px rgba(241, 107, 98, 0.55);
+  --coral: #F16B62;
+  --amber: #F4B76A;
+  --hero-bg: radial-gradient(120% 90% at 100% 0%, rgba(241, 107, 98, 0.24), rgba(241, 107, 98, 0) 55%), radial-gradient(90% 80% at 0% 100%, rgba(66, 214, 200, 0.18), rgba(66, 214, 200, 0) 60%), rgba(9, 30, 33, 0.88);
+  --hero-line: rgba(66, 214, 200, 0.38);
+  --hero-shadow: 0 0 0 1px rgba(66, 214, 200, 0.08), 0 0 30px rgba(66, 214, 200, 0.16), 0 26px 44px -22px rgba(0, 0, 0, 0.85);
+  --hero-title: #FFF3E6;
+  --hero-title-glow: 0 0 14px rgba(244, 183, 106, 0.3);
+  --bar-fill: linear-gradient(90deg, #42D6C8, #F4B76A);
+  --sel-bg: rgba(66, 214, 200, 0.16);
+  --sel-ink: #F0DCC0;
+  --sel-ring: inset 0 0 0 1.5px #42D6C8, 0 0 16px rgba(66, 214, 200, 0.35);
+  --sheet-bg: rgba(10, 32, 35, 0.96);
+  --in-bg: rgba(5, 20, 22, 0.6);
+  color-scheme: dark;
+}
+
+/* =================== фон: картинка, затемнение под текстом =================== */
+html[data-style="tokyo"] { background: #0B2225; }
+html[data-style="tokyo"] body { background: transparent; }
+/* верх под «чёлкой» телефона — цвета вывески */
+html[data-style="tokyo"] body::before { background: #0C2629; }
+html[data-style="tokyo"] body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--scene-veil), var(--scene) center 42% / cover no-repeat, #0B2225;
+}
+@media (max-aspect-ratio: 4/5) {
+  html[data-style="tokyo"] body::after { background: var(--scene-veil), var(--scene-port) center 30% / cover no-repeat, #0B2225; }
+}
+/* «Эффект плёнки»: лёгкое зерно поверх всего */
+html[data-style="tokyo"][data-fx="on"] .fx {
+  display: block; z-index: 79; opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px repeat;
+}
+
+/* =================== вывеска: шапка =================== */
+html[data-style="tokyo"] .top {
+  --ink: var(--sign-ink); --ink-2: var(--sign-ink-2); --ink-3: var(--sign-ink-3);
+  --paper: #0D2A2D; --paper-2: rgba(240, 220, 192, 0.08); --paper-3: rgba(240, 220, 192, 0.14); --sheet: #0F2B2E;
+  --rule: rgba(240, 220, 192, 0.1); --rule-2: rgba(240, 220, 192, 0.2);
+  --pen: #F4B76A; --pen-ink: #30231F; --pen-soft: rgba(244, 183, 106, 0.16); --red: #FF8A80;
+  color: var(--sign-ink);
+  background: var(--sign-bg);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+  border-bottom: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 30px -14px rgba(0, 0, 0, 0.65);
+}
+/* неоновая трубка под вывеской */
+html[data-style="tokyo"] .top::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), var(--sign-line) 14%, var(--sign-line) 86%, rgba(0, 0, 0, 0));
+  box-shadow: 0 0 8px var(--sign-line), 0 0 22px var(--sign-line);
+  opacity: 0.85;
+}
+html[data-style="tokyo"] .title-block h1 { font-family: var(--font-display); font-weight: 900; letter-spacing: 0.01em; color: var(--title); text-shadow: var(--title-glow); }
+@media (min-width: 900px) { html[data-style="tokyo"] .title-block h1 { font-size: 29px; } }
+/* печать «暦» (календарь) перед заголовком */
+html[data-style="tokyo"] .title-block h1::before {
+  content: "暦"; content: "暦" / "";
+  display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: 0.42em; vertical-align: 0.04em;
+  border-radius: 7px; background: var(--coral); color: #FFF4EE;
+  font-family: var(--jp); font-size: 0.74em; font-weight: 900; line-height: 1; text-shadow: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 244, 238, 0.55), 0 0 14px rgba(241, 107, 98, 0.55);
+  transform: rotate(-5deg);
+}
+html[data-style="tokyo"] .sub { color: var(--sign-ink-2); }
+html[data-style="tokyo"] .sub .par { padding: 0 7px; border: 1px solid var(--cyan); border-radius: 5px; color: var(--cyan); font-weight: 700; box-shadow: 0 0 8px rgba(66, 214, 200, 0.35), inset 0 0 6px rgba(66, 214, 200, 0.2); text-shadow: 0 0 6px rgba(66, 214, 200, 0.6); }
+html[data-style="tokyo"] .sub .hol { color: #FF9C93; }
+html[data-style="tokyo"] .icon-btn, html[data-style="tokyo"] .btn-today { border-radius: 11px; transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease, transform 0.12s ease; }
+html[data-style="tokyo"] .top .icon-btn, html[data-style="tokyo"] .top .btn-today { color: var(--sign-ink-2); }
+@media (hover: hover) {
+  html[data-style="tokyo"] .top .icon-btn:hover, html[data-style="tokyo"] .top .btn-today:hover { background: rgba(240, 220, 192, 0.08); color: var(--sign-ink); box-shadow: inset 0 0 0 1px rgba(66, 214, 200, 0.35), 0 0 14px rgba(66, 214, 200, 0.25); }
+}
+html[data-style="tokyo"] .icon-btn:active, html[data-style="tokyo"] .btn:active, html[data-style="tokyo"] .chip:active, html[data-style="tokyo"] .sd:active, html[data-style="tokyo"] .tb:active { transform: scale(0.96); }
+html[data-style="tokyo"] .today-ico { border-radius: 5px; border-color: var(--sign-ink-2); }
+html[data-style="tokyo"] .btn-today { border: 1px solid rgba(240, 220, 192, 0.18); background: rgba(240, 220, 192, 0.04); }
+/* синхронизация — лампочка: зелёная «открыто», янтарная «нет связи» */
+html[data-style="tokyo"] .sync .dot { box-shadow: 0 0 8px currentColor; }
+/* переключатель вида — кнопки автомата с талонами: выбранная горит */
+html[data-style="tokyo"] #viewSeg { gap: 4px; padding: 4px; border: 1px solid rgba(240, 220, 192, 0.14); border-radius: 13px; background: rgba(0, 0, 0, 0.28); }
+html[data-style="tokyo"] #viewSeg button { border-radius: 9px; color: var(--sign-ink-2); font-weight: 600; background: linear-gradient(180deg, rgba(240, 220, 192, 0.07), rgba(240, 220, 192, 0)); transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease; }
+html[data-style="tokyo"] #viewSeg button:hover { color: var(--sign-ink); }
+html[data-style="tokyo"] #viewSeg button[aria-pressed="true"] { color: #30231F; font-weight: 800; background: linear-gradient(180deg, #FFE4B5 0%, #F4B76A 100%); box-shadow: 0 0 0 1px rgba(255, 228, 181, 0.7), 0 0 18px rgba(244, 183, 106, 0.55); }
+/* «Добавить» — коралловая кнопка со свечением */
+html[data-style="tokyo"] #btnAdd { border: 0; border-radius: 12px; color: #FFF6EE; font-weight: 800; background: linear-gradient(180deg, #FF8C80 0%, #E25A50 100%); box-shadow: inset 0 0 0 1px rgba(255, 200, 190, 0.45), 0 0 18px rgba(241, 107, 98, 0.45); transition: box-shadow 0.18s ease, transform 0.12s ease; }
+html[data-style="tokyo"] #btnAdd:hover { filter: none; box-shadow: inset 0 0 0 1px rgba(255, 220, 210, 0.6), 0 0 26px rgba(241, 107, 98, 0.7); }
+html[data-style="tokyo"] .smenu { background: rgba(9, 30, 33, 0.97); border-color: rgba(66, 214, 200, 0.22); border-radius: 14px; }
+html[data-style="tokyo"] .filt { border-radius: 10px; }
+
+/* =================== таблички: полупрозрачные панели над фоном =================== */
+html[data-style="tokyo"] .main { --plate-r: 18px; }
+html[data-style="tokyo"] .strip, html[data-style="tokyo"] .ladder, html[data-style="tokyo"] .week, html[data-style="tokyo"] .month .mo-grid,
+html[data-style="tokyo"] .wl-day, html[data-style="tokyo"] .sec-dl, html[data-style="tokyo"] .mo-ag, html[data-style="tokyo"] .dlr, html[data-style="tokyo"] .empty,
+html[data-style="tokyo"] .empty-dl, html[data-style="tokyo"] .status, html[data-style="tokyo"] .dlv > .chips, html[data-style="tokyo"] .day > .sec:not(.sec-dl) {
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--plate-r); box-shadow: var(--plate-shadow);
+}
+html[data-style="tokyo"] .paper { background: transparent; background-image: none; }
+html[data-style="tokyo"] .ax, html[data-style="tokyo"] .wk-corner, html[data-style="tokyo"] .mo-hw, html[data-style="tokyo"] .mo-wk { border-right: 1px solid var(--rule-2); }
+html[data-style="tokyo"] .ax { background: transparent; }
+html[data-style="tokyo"] .lbl { color: var(--ink-3); }
+html[data-style="tokyo"] .lnk { color: var(--pen); }
+html[data-style="tokyo"] .card, html[data-style="tokyo"] .dl, html[data-style="tokyo"] .dlr, html[data-style="tokyo"] .sd, html[data-style="tokyo"] .mo-c, html[data-style="tokyo"] .chip, html[data-style="tokyo"] .btn, html[data-style="tokyo"] .tb, html[data-style="tokyo"] .now-next, html[data-style="tokyo"] .slot {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+/* полоса дней недели: под числом — иероглиф дня недели */
+html[data-style="tokyo"] .strip { gap: 5px; padding: 7px; }
+html[data-style="tokyo"] .sd { position: relative; overflow: hidden; border-radius: 13px; }
+html[data-style="tokyo"] .sd::before { position: absolute; right: 2px; bottom: -5px; font-family: var(--jp); font-size: 30px; font-weight: 900; line-height: 1; color: var(--ink); opacity: 0.08; pointer-events: none; }
+html[data-style="tokyo"] .strip > .sd:nth-child(1)::before { content: "月"; content: "月" / ""; }
+html[data-style="tokyo"] .strip > .sd:nth-child(2)::before { content: "火"; content: "火" / ""; }
+html[data-style="tokyo"] .strip > .sd:nth-child(3)::before { content: "水"; content: "水" / ""; }
+html[data-style="tokyo"] .strip > .sd:nth-child(4)::before { content: "木"; content: "木" / ""; }
+html[data-style="tokyo"] .strip > .sd:nth-child(5)::before { content: "金"; content: "金" / ""; }
+html[data-style="tokyo"] .strip > .sd:nth-child(6)::before { content: "土"; content: "土" / ""; }
+html[data-style="tokyo"] .strip > .sd:nth-child(7)::before { content: "日"; content: "日" / ""; }
+html[data-style="tokyo"] .sd-n { font-weight: 900; }
+@media (hover: hover) { html[data-style="tokyo"] .sd:not(.is-sel):hover { background: var(--band-hover); } }
+html[data-style="tokyo"] .sd.is-sel { background: var(--sel-bg); color: var(--sel-ink); box-shadow: var(--sel-ring); }
+html[data-style="tokyo"] .sd.is-sel .sd-w { color: var(--sel-ink); opacity: 0.85; }
+html[data-style="tokyo"] .sd.is-sel::before { color: var(--sel-ink); opacity: 0.14; }
+/* сегодня — коралловое кольцо со свечением */
+html[data-style="tokyo"] .ring::after { border: 2px solid var(--coral); border-radius: 50%; transform: translate(-50%, -50%); width: calc(100% + 12px); height: auto; aspect-ratio: 1 / 1; min-width: 30px; min-height: 0; opacity: 1; box-shadow: 0 0 10px rgba(241, 107, 98, 0.45); }
+html[data-style="tokyo"] .sd .ring::after { width: 30px; min-width: 30px; }
+html[data-style="tokyo"] .sd { gap: 6px; }
+
+/* =================== «сейчас идёт»: табличка с фонарём =================== */
+html[data-style="tokyo"] .now-card {
+  position: relative; overflow: hidden; gap: 4px;
+  padding: 16px 18px 15px; border-radius: 22px;
+  background: var(--hero-bg); border: 1px solid var(--hero-line); box-shadow: var(--hero-shadow);
+}
+html[data-style="tokyo"] .now-card:hover { background: var(--hero-bg); filter: brightness(1.03); }
+html[data-style="tokyo"] .now-card .nc-dot { display: none; }
+html[data-style="tokyo"] .now-card .nc-head { gap: 6px 9px; padding-right: 44px; color: var(--ink-2); }
+/* японская табличка-статус перед русской подписью: «идёт занятие», «идёт мероприятие», «открыто», «далее» */
+html[data-style="tokyo"] .now-card .nc-head::before {
+  content: "授業中"; content: "授業中" / "";
+  padding: 3px 8px 3px 9px; border-radius: 6px; background: var(--coral); color: #FFF4EE;
+  font-family: var(--jp); font-size: 11.5px; font-weight: 900; letter-spacing: 0.14em; text-transform: none;
+  box-shadow: 0 0 12px rgba(241, 107, 98, 0.5);
+}
+html[data-style="tokyo"] .now-card.is-evt .nc-head::before { content: "開催中"; content: "開催中" / ""; }
+html[data-style="tokyo"] .now-card.cat-shop .nc-head::before { content: "営業中"; content: "営業中" / ""; }
+html[data-style="tokyo"] .now-card.is-next .nc-head::before { content: "次"; content: "次" / ""; padding: 2px 8px; background: transparent; color: var(--pen); box-shadow: inset 0 0 0 1.5px var(--pen); }
+html[data-style="tokyo"] .now-card .nc-pair::before { content: "·"; margin-right: 9px; }
+/* бумажный фонарь в углу: светится и чуть покачивается, пока идёт занятие */
+html[data-style="tokyo"] .now-card .nc-bat {
+  display: block; position: absolute; top: 10px; right: 16px; width: 28px; height: 40px; pointer-events: none;
+  border-radius: 46% / 40%;
+  background:
+    linear-gradient(#30231F, #30231F) top / 62% 4px no-repeat,
+    linear-gradient(#30231F, #30231F) bottom / 62% 4px no-repeat,
+    repeating-linear-gradient(180deg, rgba(60, 10, 5, 0.22) 0 1px, rgba(0, 0, 0, 0) 1px 5px),
+    radial-gradient(ellipse at 50% 42%, #FFE1A8 0%, #F27A5F 52%, #B8352E 100%);
+  box-shadow: 0 0 18px rgba(241, 107, 98, 0.65), 0 0 40px rgba(244, 183, 106, 0.3);
+  transform-origin: 50% -10px;
+}
+html[data-style="tokyo"] .now-card .nc-bat::before { content: ""; position: absolute; left: 50%; top: -12px; width: 1.5px; height: 12px; margin-left: -0.75px; background: rgba(48, 35, 31, 0.6); }
+html[data-style="tokyo"] .now-card .nc-bat::after { content: "灯"; content: "灯" / ""; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--jp); font-size: 13px; font-weight: 900; color: rgba(60, 12, 6, 0.75); }
+html[data-style="tokyo"] .now-card.is-next .nc-bat { filter: saturate(0.5) brightness(0.8); box-shadow: none; }
+html[data-style="tokyo"] .now-card .nc-kick { color: var(--mk); letter-spacing: 0.08em; }
+html[data-style="tokyo"] .now-card.is-evt { --mk: var(--cat); }
+html[data-style="tokyo"] .now-card .nc-title { font-size: 23px; font-weight: 900; line-height: 1.16; color: var(--hero-title); text-shadow: var(--hero-title-glow); }
+html[data-style="tokyo"] .now-card .nc-meta { gap: 6px 14px; color: var(--ink-2); }
+html[data-style="tokyo"] .now-card .nc-room { padding: 2px 9px; border-radius: 7px; background: var(--badge-bg); color: var(--badge-ink); box-shadow: inset 0 0 0 1.5px var(--badge-ring); font-weight: 800; }
+html[data-style="tokyo"] .now-card .nc-bar { height: 6px; margin-top: 12px; overflow: visible; border-radius: 3px; background: var(--rule-2); }
+html[data-style="tokyo"] .now-card .nc-fill { border-radius: 3px; background: var(--bar-fill); box-shadow: 0 0 10px rgba(244, 183, 106, 0.55); }
+html[data-style="tokyo"] .now-card .nc-fill::after { content: ""; position: absolute; right: -5px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #FFF4E4; box-shadow: 0 0 10px rgba(255, 220, 160, 0.95); }
+html[data-style="tokyo"] .now-card .nc-foot { margin-top: 4px; color: var(--ink-2); }
+html[data-style="tokyo"] .now-card .nc-lv { color: var(--hero-title); font-weight: 800; }
+/* «далее» — маленькая табличка */
+html[data-style="tokyo"] .now-next { margin-top: -2px; padding: 9px 12px; border: 1px solid var(--glass-line); border-radius: 16px; background: var(--glass); box-shadow: var(--plate-shadow); }
+@media (hover: hover) { html[data-style="tokyo"] .now-next:hover { background: var(--glass-strong); transform: translateY(-1px); } }
+html[data-style="tokyo"] .now-next .nn-k::before { content: "次 · "; content: "次 · " / ""; font-family: var(--jp); color: var(--coral); }
+html[data-style="tokyo"] .now-next .nn-n, html[data-style="tokyo"] .ax-n {
+  display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px;
+  background: var(--badge-bg); color: var(--badge-ink); box-shadow: inset 0 0 0 3px var(--badge-ring), 0 2px 6px rgba(0, 0, 0, 0.18);
+  font-family: var(--font-display); font-size: 14px; font-weight: 900; line-height: 1;
+}
+
+/* =================== расписание дня =================== */
+html[data-style="tokyo"] .ladder { overflow: hidden; }
+html[data-style="tokyo"] .row { border-bottom-color: var(--rule); }
+html[data-style="tokyo"] .row:last-child { border-bottom: 0; }
+html[data-style="tokyo"] .ax-n { margin: 2px 2px 0 0; }
+html[data-style="tokyo"] .row.is-now { background: linear-gradient(90deg, rgba(241, 107, 98, 0.1), rgba(241, 107, 98, 0) 70%); }
+html[data-style="tokyo"] .row.is-now .ax-n { color: var(--badge-ink); box-shadow: inset 0 0 0 3px var(--coral), 0 0 14px rgba(241, 107, 98, 0.55); }
+html[data-style="tokyo"] .ax-now { color: var(--coral); letter-spacing: 0.08em; }
+html[data-style="tokyo"] .ax-now::after { content: " 今"; content: " 今" / ""; font-family: var(--jp); }
+html[data-style="tokyo"] .slot { border-radius: 10px; }
+html[data-style="tokyo"] .slot-l { font-style: normal; letter-spacing: 0.04em; }
+html[data-style="tokyo"] .slot-l:not(:empty)::after { content: " · 空き"; content: " · 空き" / ""; font-family: var(--jp); opacity: 0.7; }
+@media (hover: hover) { html[data-style="tokyo"] button.slot:hover { background: var(--band-hover); } }
+
+/* карточки — эмалированные таблички: цветная полоса вида, тонкая рамка внутри, два винтика */
+html[data-style="tokyo"] .card { position: relative; border-radius: 13px; }
+html[data-style="tokyo"] .card.hl:not(.is-cancelled):not(.is-ghost) {
+  padding-left: 19px;
+  background: linear-gradient(var(--hl), var(--hl)), var(--enamel);
+  box-shadow: inset 7px 0 0 var(--hl-ink), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 12px 22px -16px rgba(0, 0, 0, 0.7);
+}
+html[data-style="tokyo"] .card.ink { background: var(--enamel); border-width: 1.5px; box-shadow: 0 12px 22px -16px rgba(0, 0, 0, 0.7); }
+html[data-style="tokyo"] .card.hl:not(.is-cancelled):not(.is-ghost)::after, html[data-style="tokyo"] .card.ink::after {
+  content: ""; position: absolute; inset: 4px 4px 4px 12px; border-radius: 9px; pointer-events: none;
+  border: 1px solid var(--hl-ink, var(--cat)); opacity: 0.22;
+}
+html[data-style="tokyo"] .card.ink::after { left: 4px; border-color: var(--cat); }
+html[data-style="tokyo"] .card::before {
+  content: ""; position: absolute; right: 8px; top: 8px; bottom: 8px; width: 5px; pointer-events: none;
+  background: radial-gradient(circle, var(--screw) 0 2px, rgba(0, 0, 0, 0) 2.5px) top / 5px 5px no-repeat, radial-gradient(circle, var(--screw) 0 2px, rgba(0, 0, 0, 0) 2.5px) bottom / 5px 5px no-repeat;
+}
+@media (hover: hover) { html[data-style="tokyo"] .card:not(.is-cancelled):not(.is-ghost):hover { transform: translateY(-1px); filter: brightness(1.03); } }
+html[data-style="tokyo"] .is-live:not(.now-card):not(.now-next) { box-shadow: inset 7px 0 0 var(--hl-ink), 0 0 0 1.5px var(--pen), 0 0 20px var(--pen-soft), 0 12px 24px -14px rgba(0, 0, 0, 0.7) !important; }
+html[data-style="tokyo"] .c-title { font-weight: 800; }
+html[data-style="tokyo"] .tag, html[data-style="tokyo"] .b-tag { letter-spacing: 0.09em; }
+html[data-style="tokyo"] .blk { border-radius: 7px; }
+html[data-style="tokyo"] .blk.hl:not(.is-cancelled):not(.is-ghost) { background: linear-gradient(var(--hl), var(--hl)), var(--enamel); box-shadow: inset 4px 0 0 var(--hl-ink), 0 6px 14px -10px rgba(0, 0, 0, 0.6); padding-left: 8px; }
+html[data-style="tokyo"] .blk.ink { background: var(--enamel); }
+
+/* ближайшие сроки — табличка «締切» (крайний срок) */
+html[data-style="tokyo"] .sec-dl { padding: 12px 14px 8px; gap: 4px; }
+html[data-style="tokyo"] .sec-h .lbl::after { content: "締切"; content: "締切" / ""; margin-left: 9px; padding: 1px 6px; border-radius: 5px; background: var(--coral); color: #FFF4EE; font-family: var(--jp); font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em; vertical-align: 1px; }
+html[data-style="tokyo"] .sec-dl .dl { padding: 9px 2px; border: 0; border-top: 1px solid var(--rule); border-radius: 0; background: transparent; }
+html[data-style="tokyo"] .dl-box { border-radius: 7px; }
+html[data-style="tokyo"] .dlr { padding: 12px 14px; }
+@media (hover: hover) { html[data-style="tokyo"] .dlr:hover { transform: translateY(-1px); background: var(--glass-strong); } }
+html[data-style="tokyo"] .dlr.is-over { box-shadow: inset 4px 0 0 var(--coral), var(--plate-shadow); }
+html[data-style="tokyo"] .dlv > .chips { padding: 8px; }
+html[data-style="tokyo"] .dlv .lbl, html[data-style="tokyo"] .mo-ag-h { display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--glass-strong); box-shadow: 0 0 0 1px var(--glass-line); }
+html[data-style="tokyo"] .mo-ag { padding: 14px; }
+html[data-style="tokyo"] .mo-ag .mo-ag-h { padding: 0; background: none; box-shadow: none; font-family: var(--font-display); font-weight: 900; }
+html[data-style="tokyo"] .status { padding: 11px 14px; }
+html[data-style="tokyo"] .status .live { background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+html[data-style="tokyo"] .chip { border-radius: 10px; background: var(--glass-strong); }
+html[data-style="tokyo"] .chip[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); border-color: var(--pen); box-shadow: var(--sel-ring, none); }
+html[data-style="tokyo"] .chip[aria-pressed="true"] .cnt { color: inherit; }
+
+/* =================== месяц =================== */
+html[data-style="tokyo"] .month .mo-grid { overflow: hidden; border: 1px solid var(--glass-line); }
+html[data-style="tokyo"] .mo-c { background: transparent; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+html[data-style="tokyo"] .mo-grid > .mo-c:nth-child(8n+7), html[data-style="tokyo"] .mo-grid > .mo-c:nth-child(8n+8) { background: var(--weekend); }
+@media (hover: hover) { html[data-style="tokyo"] .mo-c:hover { background: var(--band-hover); } }
+html[data-style="tokyo"] .mo-c.is-out { background: var(--out); }
+html[data-style="tokyo"] .mo-c.is-sel, html[data-style="tokyo"] .month.is-compact .mo-c.is-sel { background: var(--pen-soft); box-shadow: inset 0 0 0 2px var(--pen), inset 0 0 16px var(--pen-soft); }
+html[data-style="tokyo"] .mo-n { font-weight: 900; }
+html[data-style="tokyo"] .mo-h, html[data-style="tokyo"] .mo-wk { background: transparent; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule-2); }
+html[data-style="tokyo"] .mo-h { color: var(--ink-2); font-weight: 800; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(7), html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(8) { color: var(--coral); }
+html[data-style="tokyo"] .mo-grid > .mo-h:not(.mo-hw)::after { display: block; margin-top: 1px; font-family: var(--jp); font-size: 10px; font-weight: 700; letter-spacing: 0; opacity: 0.65; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(2)::after { content: "月"; content: "月" / ""; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(3)::after { content: "火"; content: "火" / ""; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(4)::after { content: "水"; content: "水" / ""; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(5)::after { content: "木"; content: "木" / ""; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(6)::after { content: "金"; content: "金" / ""; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(7)::after { content: "土"; content: "土" / ""; }
+html[data-style="tokyo"] .mo-grid > .mo-h:nth-child(8)::after { content: "日"; content: "日" / ""; }
+html[data-style="tokyo"] .mo-it { border-radius: 4px; }
+html[data-style="tokyo"] .mo-legend { padding: 6px 12px; border-radius: 999px; background: var(--glass); box-shadow: 0 0 0 1px var(--glass-line); align-self: flex-start; }
+
+/* =================== неделя =================== */
+html[data-style="tokyo"] .week { overflow: visible; }
+html[data-style="tokyo"] .wk-head { border-radius: var(--plate-r) var(--plate-r) 0 0; background: var(--glass-strong); border-bottom: 1px solid var(--rule-2); }
+html[data-style="tokyo"] .wk-dh { position: relative; border-radius: 10px; }
+html[data-style="tokyo"] .wk-dh .n, html[data-style="tokyo"] .wk-corner b { font-weight: 900; }
+html[data-style="tokyo"] .wk-dh { gap: 5px; }
+html[data-style="tokyo"] .wk-dh .ring::after { width: 30px; min-width: 30px; }
+html[data-style="tokyo"] .wk-dh[aria-current="date"] .w { color: var(--coral); }
+html[data-style="tokyo"] .wk-head > .wk-dh .w::after { margin-left: 4px; font-family: var(--jp); font-weight: 700; opacity: 0.6; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(2) .w::after { content: "月"; content: "月" / ""; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(3) .w::after { content: "火"; content: "火" / ""; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(4) .w::after { content: "水"; content: "水" / ""; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(5) .w::after { content: "木"; content: "木" / ""; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(6) .w::after { content: "金"; content: "金" / ""; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(7) .w::after { content: "土"; content: "土" / ""; }
+html[data-style="tokyo"] .wk-head > .wk-dh:nth-child(8) .w::after { content: "日"; content: "日" / ""; }
+html[data-style="tokyo"] .wk-body { border-bottom: 0; }
+html[data-style="tokyo"] .wk-col.is-today { background: linear-gradient(180deg, rgba(241, 107, 98, 0.1), rgba(241, 107, 98, 0.04)); }
+html[data-style="tokyo"] .wk-ax .n { font-family: var(--font-display); font-weight: 900; }
+html[data-style="tokyo"] .now-t { background: var(--coral); box-shadow: 0 0 10px rgba(241, 107, 98, 0.6); }
+/* неделя на телефоне: каждый день — своя табличка */
+html[data-style="tokyo"] .wl-day { padding: 8px 12px 10px; gap: 6px; }
+html[data-style="tokyo"] .wl-h { border-bottom: 1px solid var(--rule-2); }
+html[data-style="tokyo"] .wl-n { font-weight: 900; }
+html[data-style="tokyo"] .wl-day.is-today { border-color: rgba(241, 107, 98, 0.5); box-shadow: 0 0 0 1px rgba(241, 107, 98, 0.25), 0 0 22px rgba(241, 107, 98, 0.18), var(--plate-shadow); }
+html[data-style="tokyo"] .wl-day.is-today .wl-h { border-bottom-color: var(--coral); }
+html[data-style="tokyo"] .wl-day.is-free { opacity: 0.86; }
+html[data-style="tokyo"] .wlist > .wl-day .wl-w::after { margin-left: 5px; font-family: var(--jp); font-weight: 700; opacity: 0.6; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(1) .wl-w::after { content: "月"; content: "月" / ""; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(2) .wl-w::after { content: "火"; content: "火" / ""; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(3) .wl-w::after { content: "水"; content: "水" / ""; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(4) .wl-w::after { content: "木"; content: "木" / ""; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(5) .wl-w::after { content: "金"; content: "金" / ""; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(6) .wl-w::after { content: "土"; content: "土" / ""; }
+html[data-style="tokyo"] .wlist > section.wl-day:nth-of-type(7) .wl-w::after { content: "日"; content: "日" / ""; }
+
+/* =================== нижняя панель (телефон): автомат с талонами =================== */
+html[data-style="tokyo"] .tabbar {
+  --ink-2: var(--sign-ink-2);
+  background: var(--sign-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  border-top: 0;
+  box-shadow: 0 -14px 30px -14px rgba(0, 0, 0, 0.6);
+}
+html[data-style="tokyo"] .tabbar::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0), var(--sign-line) 14%, var(--sign-line) 86%, rgba(0, 0, 0, 0));
+  box-shadow: 0 0 8px var(--sign-line), 0 0 18px var(--sign-line); opacity: 0.8;
+}
+html[data-style="tokyo"] .tb { border-radius: 14px; color: var(--sign-ink-2); font-weight: 700; }
+html[data-style="tokyo"] .tb[aria-pressed="true"] { color: #30231F; background: linear-gradient(180deg, #FFE4B5 0%, #F4B76A 100%); box-shadow: 0 0 0 1px rgba(255, 228, 181, 0.7), 0 0 18px rgba(244, 183, 106, 0.5); }
+html[data-style="tokyo"] .tb .tab-dot { box-shadow: 0 0 6px var(--coral); background: var(--coral); }
+html[data-style="tokyo"] .tb-add {
+  width: 62px; height: 62px; color: #FFF6EE;
+  background: radial-gradient(circle at 50% 32%, #FF9C91 0%, #E25A50 58%, #B8352E 100%);
+  box-shadow: 0 0 0 3px rgba(240, 220, 192, 0.9), 0 0 0 6px rgba(16, 47, 50, 0.95), 0 0 24px rgba(241, 107, 98, 0.6);
+  transition: transform 0.12s ease, box-shadow 0.18s ease;
+}
+html[data-style="tokyo"] .tb-add:active { transform: scale(0.94); }
+html[data-style="tokyo"] .tb-add svg { width: 28px; height: 28px; stroke-width: 2.8; }
+
+/* =================== листы, поля, уведомления =================== */
+html[data-style="tokyo"] .sheet { background: var(--sheet-bg); -webkit-backdrop-filter: blur(22px) saturate(1.2); backdrop-filter: blur(22px) saturate(1.2); box-shadow: 0 0 0 1px var(--glass-line), var(--shadow); }
+html[data-style="tokyo"] .sheet::before { content: ""; position: absolute; left: 22px; right: 22px; top: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--coral), var(--amber) 50%, var(--cyan)); opacity: 0.85; pointer-events: none; }
+html[data-style="tokyo"] .sh-ttl h2 { font-weight: 900; font-size: 20px; }
+html[data-style="tokyo"] .in { border-radius: 11px; background: var(--in-bg); transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+html[data-style="tokyo"] .in:focus-visible { outline: none; border-color: var(--pen); box-shadow: 0 0 0 3px var(--pen-soft), 0 0 14px var(--pen-soft); }
+html[data-style="tokyo"] .btn { border-radius: 11px; }
+html[data-style="tokyo"] .btn-pen { box-shadow: 0 0 14px var(--pen-soft); }
+html[data-style="tokyo"] .seg { border-radius: 12px; }
+html[data-style="tokyo"] .seg button { border-radius: 9px; }
+html[data-style="tokyo"] .seg button[aria-pressed="true"] { background: var(--sel-bg); color: var(--sel-ink); box-shadow: var(--sel-ring, none); }
+html[data-style="tokyo"] .toast { border-radius: 14px; box-shadow: 0 0 0 1px rgba(244, 183, 106, 0.25), var(--shadow); }
+html[data-style="tokyo"] .banner { background: var(--glass-strong); }
+
+/* =================== день на большом экране: слева «сейчас» и сроки, справа расписание =================== */
+@media (min-width: 1200px) {
+  html[data-style="tokyo"] .day {
+    display: grid; max-width: 1240px; align-items: start; gap: 16px 22px;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+  }
+  html[data-style="tokyo"] .day > .strip { grid-column: 1 / -1; grid-row: 1; }
+  html[data-style="tokyo"] .day > .ladder { grid-column: 2; grid-row: 2 / -1; }
+  html[data-style="tokyo"] .day > :not(.strip):not(.ladder) { grid-column: 1; }
+}
+
+/* =================== по бокам большого экрана — вывески =================== */
+@media (min-width: 1500px) {
+  html[data-style="tokyo"] .frame { display: block; position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  html[data-style="tokyo"] .frame::before {
+    content: "喫茶"; content: "喫茶" / "";
+    position: absolute; left: max(18px, calc((100vw - 1320px) / 4 - 34px)); top: 30%;
+    padding: 16px 12px; writing-mode: vertical-rl; letter-spacing: 0.14em;
+    font-family: var(--jp); font-size: 40px; font-weight: 900; line-height: 1;
+    color: #FFE9E4; text-shadow: 0 0 4px rgba(255, 255, 255, 0.6), 0 0 14px #F16B62, 0 0 30px rgba(241, 107, 98, 0.7);
+    border: 3px solid rgba(241, 107, 98, 0.9); border-radius: 14px;
+    box-shadow: 0 0 16px rgba(241, 107, 98, 0.6), inset 0 0 14px rgba(241, 107, 98, 0.35);
+  }
+  html[data-style="tokyo"] .frame::after {
+    content: "珈琲"; content: "珈琲" / "";
+    position: absolute; right: max(18px, calc((100vw - 1320px) / 4 - 40px)); top: 56%;
+    display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%;
+    font-family: var(--jp); font-size: 22px; font-weight: 900;
+    color: #FFF1D6; text-shadow: 0 0 10px #F4B76A, 0 0 22px rgba(244, 183, 106, 0.7);
+    border: 3px solid rgba(66, 214, 200, 0.95);
+    box-shadow: 0 0 16px rgba(66, 214, 200, 0.6), inset 0 0 14px rgba(66, 214, 200, 0.35);
+  }
+  html[data-style="tokyo"][data-mode="light"] .frame::before { content: "古書"; content: "古書" / ""; color: #F0DCC0; text-shadow: none; background: #30231F; border-color: #8A5A3A; box-shadow: 0 14px 30px -12px rgba(48, 35, 31, 0.6), inset 0 0 0 2px rgba(240, 220, 192, 0.25); }
+  html[data-style="tokyo"][data-mode="light"] .frame::after { content: "夕焼"; content: "夕焼" / ""; color: #30231F; text-shadow: none; background: radial-gradient(circle at 50% 40%, #FFD9A0, #E88A43); border-color: #164D49; box-shadow: 0 14px 30px -12px rgba(48, 35, 31, 0.5); }
+}
+
+/* =================== движение =================== */
+/* новый период или вид появляется мягко (обновление расписания раз в полминуты — без анимации) */
+@keyframes tk-in-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes tk-in-next { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes tk-in-prev { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+html[data-style="tokyo"] .main[data-enter] > * > * { animation: tk-in-up 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+html[data-style="tokyo"] .main[data-enter="next"] > * > * { animation-name: tk-in-next; }
+html[data-style="tokyo"] .main[data-enter="prev"] > * > * { animation-name: tk-in-prev; }
+html[data-style="tokyo"] .main[data-enter] > * > :nth-child(2) { animation-delay: 0.04s; }
+html[data-style="tokyo"] .main[data-enter] > * > :nth-child(3) { animation-delay: 0.08s; }
+html[data-style="tokyo"] .main[data-enter] > * > :nth-child(4) { animation-delay: 0.12s; }
+html[data-style="tokyo"] .main[data-enter] > * > :nth-child(5) { animation-delay: 0.16s; }
+html[data-style="tokyo"] .main[data-enter] > * > :nth-child(n+6) { animation-delay: 0.2s; }
+html[data-style="tokyo"] .main[data-enter] .ladder > .row { animation: tk-in-up 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+html[data-style="tokyo"] .main[data-enter] .ladder > .row:nth-child(2) { animation-delay: 0.12s; }
+html[data-style="tokyo"] .main[data-enter] .ladder > .row:nth-child(3) { animation-delay: 0.16s; }
+html[data-style="tokyo"] .main[data-enter] .ladder > .row:nth-child(4) { animation-delay: 0.2s; }
+html[data-style="tokyo"] .main[data-enter] .ladder > .row:nth-child(n+5) { animation-delay: 0.24s; }
+/* вывеска в шапке вспыхивает, как неон, фонарь покачивается, неоновые трубки слегка «дышат» */
+@keyframes tk-neon { 0% { opacity: 0.25; } 5% { opacity: 1; } 8% { opacity: 0.35; } 12% { opacity: 1; } 30% { opacity: 1; } 32% { opacity: 0.6; } 35%, 100% { opacity: 1; } }
+@keyframes tk-sway { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes tk-breathe { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.55; } }
+html[data-style="tokyo"][data-mode="dark"][data-fx="on"] .title-block h1 { animation: tk-neon 1.6s linear 0.25s 1 backwards; }
+html[data-style="tokyo"][data-fx="on"] .now-card.is-live .nc-bat { animation: tk-sway 4.2s ease-in-out infinite; }
+html[data-style="tokyo"][data-fx="on"] .top::after, html[data-style="tokyo"][data-fx="on"] .tabbar::before { animation: tk-breathe 5s ease-in-out infinite; }
+html[data-style="tokyo"][data-mode="dark"][data-fx="on"] .frame::before { animation: tk-neon 9s linear 2s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-style="tokyo"] .main[data-enter] > * > *, html[data-style="tokyo"] .main[data-enter] .ladder > .row,
+  html[data-style="tokyo"] .title-block h1, html[data-style="tokyo"] .now-card .nc-bat, html[data-style="tokyo"] .top::after,
+  html[data-style="tokyo"] .tabbar::before, html[data-style="tokyo"] .frame::before { animation: none !important; }
+  html[data-style="tokyo"] .card, html[data-style="tokyo"] .dlr, html[data-style="tokyo"] .sd, html[data-style="tokyo"] .tb, html[data-style="tokyo"] .btn, html[data-style="tokyo"] .chip { transition: none; }
+}
