@@ -8,18 +8,14 @@
 <meta name="theme-color" content="#1E2C26" media="(prefers-color-scheme: dark)">
 <script>
 (function () {
-  var r = document.documentElement, s = null, t = null, fx = null, intro = false;
+  var r = document.documentElement, s = null, t = null, fx = null;
   try {
     s = localStorage.getItem('kp-style'); t = localStorage.getItem('kp-theme'); fx = localStorage.getItem('kp-fx');
-    if (localStorage.getItem('kp-term-intro') !== '1') {
-      localStorage.setItem('kp-term-intro', '1');
-      if (s !== 'term') { s = 'term'; intro = true; localStorage.setItem('kp-style', 'term'); }
-    }
   } catch (e) { /* хранилище недоступно */ }
-  if (s !== 'paper' && s !== 'vhs' && s !== 'term' && s !== 'vinyl' && s !== 'tokyo') s = 'term';
+  // выбранное оформление хранится на устройстве; если его ещё не выбирали — «Вечерний Токио»
+  if (s !== 'paper' && s !== 'vhs' && s !== 'term' && s !== 'vinyl' && s !== 'tokyo') s = 'tokyo';
   r.setAttribute('data-style', s);
   r.setAttribute('data-fx', fx === 'off' ? 'off' : 'on');
-  window.kpTermIntro = intro;
   if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
   var dk = t === 'dark' || (t !== 'light' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   r.setAttribute('data-mode', dk ? 'dark' : 'light');
@@ -28,7 +24,7 @@
   if (m[0]) m[0].setAttribute('content', t === 'dark' ? C[1] : C[0]);
   if (m[1]) m[1].setAttribute('content', t === 'light' ? C[0] : C[1]);
   // шрифты отдельных тем загружаются, только когда тема выбрана
-  var F = { vinyl: 'family=Dela+Gothic+One&family=Pacifico', tokyo: 'family=Manrope:wght@400..800&family=Noto+Sans+JP:wght@700;900' };
+  var F = { vinyl: 'family=Dela+Gothic+One&family=Pacifico', tokyo: 'family=Manrope:wght@400..800&family=Noto+Sans+JP:wght@700;900&family=DotGothic16' };
   if (F[s]) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + F[s] + '&display=swap'; l.setAttribute('data-font', s); document.head.appendChild(l); }
 })();
 </script>
@@ -1107,7 +1103,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     vinyl: { name: 'Пластинка', icon: ICON.vinyl, color: ['#FBF0E1', '#17292C'] },
     tokyo: { name: 'Вечерний Токио', icon: ICON.lantern, color: ['#102F32', '#0B2225'] }
   };
-  var STYLE_FONTS = { vinyl: 'family=Dela+Gothic+One&family=Pacifico', tokyo: 'family=Manrope:wght@400..800&family=Noto+Sans+JP:wght@700;900' };
+  var STYLE_FONTS = { vinyl: 'family=Dela+Gothic+One&family=Pacifico', tokyo: 'family=Manrope:wght@400..800&family=Noto+Sans+JP:wght@700;900&family=DotGothic16' };
   function ensureFonts(v) {
     if (!STYLE_FONTS[v] || document.querySelector('link[data-font="' + v + '"]')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + STYLE_FONTS[v] + '&display=swap'; l.setAttribute('data-font', v);
@@ -1291,7 +1287,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     if (metas[0]) metas[0].setAttribute('content', t === 'dark' ? c[1] : c[0]);
     if (metas[1]) metas[1].setAttribute('content', t === 'light' ? c[0] : c[1]);
   }
-  function normStyle(v) { return has(STYLES, v) ? v : 'term'; }
+  function normStyle(v) { return has(STYLES, v) ? v : 'tokyo'; }
   function curStyle() { return normStyle(document.documentElement.getAttribute('data-style')); }
   function applyStyle(v) {
     v = normStyle(v);
@@ -1670,6 +1666,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
       facts.push(st.up ? 'впереди: ' + st.up : 'предстоящих сроков нет');
     }
     $title.innerHTML = esc(title).replace(/\d+/g, '<span class="num">$&</span>');
+    $title.setAttribute('data-v', v); $title.setAttribute('data-m', v === 'deadlines' ? '' : String(parseKey(c).getMonth() + 1));
     $sub.innerHTML = facts.map(function (f) { return '<span>' + f + '</span>'; }).join('');
     var isList = v === 'deadlines';
     $nav.style.visibility = isList ? 'hidden' : '';
@@ -2126,11 +2123,53 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     }
     return h + '</section>';
   }
+  /* «Вечерний Токио»: табло над сеткой месяца. Главное — ближайшая запись (время крупно, сколько осталось),
+     рядом — сводка, которой нет в сетке: занятия, события и сроки за месяц и число пар на этой неделе.
+     Только настоящие данные календаря (с учётом фильтра); в других темах табло нет. */
+  function tkBoardHTML(y, m) {
+    var mk = keyOf(new Date(y, m, 1)), mEnd = keyOf(new Date(y, m + 1, 0)), t = todayKey(), now = nowMin();
+    var its = vis(expand(mk, mEnd)).filter(function (o) { return !o.ghost; });
+    var cls = its.filter(function (o) { return o.kind === 'class' && !o.cancelled; });
+    var ev = its.filter(function (o) { return o.kind === 'event' && !o.cancelled; }).length;
+    var dls = its.filter(function (o) { return o.kind === 'deadline'; });
+    var dlOpen = dls.filter(function (o) { return !o.done; }).length, dlDone = dls.length - dlOpen;
+    var hrs = loadOf(cls);
+    var h = '<section class="tk-board" aria-label="' + esc('Табло: ' + MON_N[m].toLowerCase() + ' ' + y) + '">';
+    var ahead = vis(expand(t, addKey(t, 60))).filter(function (o) {
+      return !o.ghost && !o.cancelled && o.kind !== 'deadline' && (o.date > t || (!o.allDay && o.s > now));
+    }).sort(occTimeSort)[0];
+    if (ahead) {
+      var n = diffDays(parseKey(ahead.date), parseKey(t));
+      var when = n === 0 ? 'сегодня · через ' + fmtDur(ahead.s - now) : relDays(n) + ' · ' + fmtShort(ahead.date);
+      h += '<button type="button" class="tkb-next ' + markCls(ahead) + '" data-open="' + esc(ahead.key) + '" data-fk="tb:n" aria-label="' + esc('Ближайшее: ' + ariaOcc(ahead)) + '">'
+        + '<span class="tkb-k">Ближайшее</span>'
+        + '<span class="tkb-row"><b class="tkb-time' + (ahead.allDay ? ' is-allday' : '') + '">' + (ahead.allDay ? 'весь день' : hm(ahead.s)) + '</b><span class="tkb-when">' + esc(when) + '</span></span>'
+        + '<span class="tkb-t">' + esc(ahead.title) + '</span>' + (ahead.room ? '<span class="tkb-r">' + esc(ahead.room) + '</span>' : '') + '</button>';
+    } else h += '<div class="tkb-next is-empty"><span class="tkb-k">Ближайшее</span><span class="tkb-t">впереди записей нет</span></div>';
+    // под числом сроков — не «открыть», а полезное: сколько просрочено или когда ближайший
+    var od = dls.filter(function (o) { return !o.done && isOverdue(o, t, now); }).length;
+    var nd = dls.filter(function (o) { return !o.done && o.date >= t && !isOverdue(o, t, now); }).sort(occTimeSort)[0];
+    var dlSub = od ? od + ' ' + plural(od, 'просрочен', 'просрочено', 'просрочено') : nd ? 'ближайший ' + relDays(diffDays(parseKey(nd.date), parseKey(t))) : dlDone ? 'выполнено: ' + dlDone : '';
+    var mon = mondayKey(t), wh = loadOf(vis(expand(mon, addKey(mon, 6))).filter(function (o) { return !o.ghost; })), wp = wh / 2;
+    var cell = function (tag, attrs, cls2, k, v, s) {
+      return '<' + tag + ' class="tkb-cell ' + cls2 + '"' + attrs + '><span class="tkb-k">' + k + '</span><b class="tkb-v">' + v + '</b>'
+        + (s ? '<span class="tkb-s">' + esc(s) + '</span>' : '') + '</' + tag + '>';
+    };
+    h += '<div class="tkb-stats">'
+      + cell('div', '', 'tkb-cls', 'Занятий', cls.length, hrs ? hrs + ' ак. ч' : 'за месяц')
+      + cell('div', '', 'tkb-ev', 'Событий', ev, 'за месяц')
+      + cell('button', ' type="button" data-view-go="deadlines" data-fk="tb:d" aria-label="' + esc('Сроков в этом месяце: ' + dlOpen + (dlSub ? ', ' + dlSub : '') + '. Открыть все сроки') + '"', 'tkb-dl' + (dlOpen ? '' : ' is-zero') + (od ? ' is-over' : ''), 'Сроков', dlOpen, dlSub)
+      + cell('button', ' type="button" data-week="' + mon + '" data-fk="tb:w" aria-label="' + esc('Эта неделя: ' + (wh ? fmtPairs(wh) : 'пар нет') + '. Открыть неделю') + '"', 'tkb-wk', 'Эта неделя', String(wp).replace('.', ','), wh ? plural(Math.ceil(wp), 'пара', 'пары', 'пар') : 'пар нет')
+      + '</div>';
+    if (critOn(S.filter)) h += '<span class="tkb-flt">по фильтру</span>';
+    return h + '</section>';
+  }
   function renderMonth() {
     var c = parseKey(S.cursor), y = c.getFullYear(), m = c.getMonth(), today = todayKey(), compact = mqNarrow.matches;
     var sK = keyOf(mondayOf(new Date(y, m, 1))), eK = keyOf(addDays(mondayOf(new Date(y, m + 1, 0)), 6));
     var occ = vis(expand(sK, eK)).filter(function (o) { return !o.ghost; });
-    var h = (critOn(S.filter) && !occ.length ? '<p class="quiet filt-empty">По фильтру в этом месяце ничего нет.</p>' : '')
+    var h = (curStyle() === 'tokyo' && S.loaded ? tkBoardHTML(y, m) : '')
+      + (critOn(S.filter) && !occ.length ? '<p class="quiet filt-empty">По фильтру в этом месяце ничего нет.</p>' : '')
       + '<section class="month' + (compact ? ' is-compact' : '') + '" aria-label="' + esc(MON_N[m] + ' ' + y) + '"><div class="mo-grid">';
     h += '<div class="mo-h mo-hw" aria-hidden="true">нед.</div>' + WD_S.map(function (w) { return '<div class="mo-h" aria-hidden="true">' + w + '</div>'; }).join('');
     for (var wk = sK; wk <= eK; wk = addKey(wk, 7)) {
@@ -3819,7 +3858,6 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
       useDb(makeLocalDb(local, ok ? persistLocal : null));
     }
     handleHash();
-    if (window.kpTermIntro) toast('Включена тема «Ночной терминал». Сменить оформление можно кнопкой вверху.');
   }
   boot();
 
