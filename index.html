@@ -16,6 +16,7 @@
   if (s !== 'paper' && s !== 'vhs' && s !== 'term' && s !== 'vinyl' && s !== 'tokyo') s = 'tokyo';
   r.setAttribute('data-style', s);
   r.setAttribute('data-fx', fx === 'off' ? 'off' : 'on');
+  r.setAttribute('data-month', String(new Date().getMonth() + 1));
   if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
   var dk = t === 'dark' || (t !== 'light' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   r.setAttribute('data-mode', dk ? 'dark' : 'light');
@@ -246,7 +247,7 @@ a { color: var(--pen); }
 .sub .hol { color: var(--red); font-weight: 600; }
 .tools { grid-area: tools; display: flex; align-items: center; gap: 4px; }
 @media (max-width: 599px) { .tools { gap: 2px; } .tools .icon-btn { width: 36px; } }
-.osd, .tline { display: none; }
+.osd, .tline, .tk-sky { display: none; }
 .stylepick { position: relative; display: inline-flex; }
 .smenu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; min-width: 230px; padding: 6px; display: flex; flex-direction: column; gap: 2px; background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 10px; box-shadow: var(--shadow); }
 .smenu button { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border-radius: 6px; color: var(--ink); font-size: 14px; white-space: nowrap; }
@@ -917,6 +918,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
 <div class="frame" aria-hidden="true"></div>
 <header class="top" id="top">
   <div class="top-in">
+    <div class="tk-sky" aria-hidden="true"></div>
     <div class="title-block">
       <div class="osd" id="osd" data-m="stop" aria-hidden="true"><span class="osd-tri"></span><span class="osd-m" id="osdMode">STOP</span><span class="osd-sp">SP</span><span class="osd-t" id="osdTime"></span></div>
       <div class="tline" id="tLine" aria-hidden="true"></div>
@@ -1487,6 +1489,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     return ps + ' · ' + hours + ' ак. ч';
   }
   function markCls(o) { return o.kind === 'class' ? 'hl hl-' + o.type : o.kind === 'event' ? 'ink cat-' + o.cat : 'dlm'; }
+  function impOcc(o) { return o.kind === 'class' && !o.cancelled && !o.ghost && (o.type === 'exam' || o.type === 'zach'); }
   function pastOcc(o) { var t = todayKey(); return o.date < t || (o.date === t && !o.allDay && o.e != null && o.e <= nowMin()); }
   function isLive(o) {
     if (o.ghost || o.cancelled || o.allDay || o.kind === 'deadline' || o.date !== todayKey()) return false;
@@ -1667,7 +1670,9 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
       facts.push(st.up ? 'впереди: ' + st.up : 'предстоящих сроков нет');
     }
     $title.innerHTML = esc(title).replace(/\d+/g, '<span class="num">$&</span>');
+    $title.toggleAttribute('data-two', v === 'week' && parseKey(mondayKey(c)).getMonth() !== parseKey(addKey(mondayKey(c), 6)).getMonth()); // неделя на стыке двух месяцев: заголовок длиннее
     $title.setAttribute('data-v', v); $title.setAttribute('data-m', v === 'deadlines' ? '' : String(parseKey(c).getMonth() + 1));
+    document.documentElement.setAttribute('data-month', String(parseKey(v === 'deadlines' ? t : c).getMonth() + 1)); // месяц на экране: от него зависит вид за окном в теме «Вечерний Токио»
     $sub.innerHTML = facts.map(function (f) { return '<span>' + f + '</span>'; }).join('');
     var isList = v === 'deadlines';
     $nav.style.visibility = isList ? 'hidden' : '';
@@ -2003,18 +2008,28 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
   }
 
   function moItem(o) {
-    var tip = curStyle() === 'tokyo' ? ' title="' + esc(o.title) + '"' : '';
+    var tk = curStyle() === 'tokyo', imp = tk && impOcc(o);
+    var tip = tk ? ' title="' + esc((imp ? CT[o.type].name + ': ' : '') + o.title) + '"' : '';
     if (o.kind === 'deadline') return '<span class="mo-it dlm' + (o.done ? ' is-done' : '') + (!o.done && o.date <= todayKey() ? ' is-due' : '') + '"' + tip + '>' + esc(o.title) + '</span>';
     var pre = o.allDay ? '' : (o.kind === 'class' && o.pair ? String(o.pair) : hm(o.s));
-    return '<span class="mo-it ' + markCls(o) + (o.cancelled ? ' is-cancelled' : '') + (pastOcc(o) ? ' is-past' : '') + '"' + tip + '>' + (pre ? '<span class="mo-pre">' + esc(pre) + '</span>' : '') + esc(o.title) + '</span>';
+    return '<span class="mo-it ' + markCls(o) + (o.cancelled ? ' is-cancelled' : '') + (pastOcc(o) ? ' is-past' : '') + (imp ? ' is-imp' : '') + '"' + tip + '>' + (pre ? '<span class="mo-pre">' + esc(pre) + '</span>' : '')
+      + (imp ? '<span class="mo-kind">' + esc(CT[o.type].name) + '</span><span class="mo-tt">' + esc(o.title) + '</span>' : esc(o.title)) + '</span>';
+  }
+  function moShown(its) {
+    var a = its.slice(0, 3);
+    if (curStyle() === 'tokyo') its.slice(3).filter(impOcc).forEach(function (o) {
+      for (var i = a.length - 1; i >= 0; i--) if (a[i].kind !== 'deadline' && !impOcc(a[i])) { a[i] = o; return; }
+    });
+    return its.filter(function (o) { return a.indexOf(o) >= 0; });
   }
   function moSummary(its) {
-    var set = {}, cats = {}, cls = '', dl = false;
+    var set = {}, imp = {}, own = {}, cats = {}, cls = '', dl = false, tk = curStyle() === 'tokyo';
     its.forEach(function (o) {
       if (o.kind === 'deadline') { if (!o.done) dl = true; return; }
       if (o.cancelled) return;
-      if (o.kind === 'class' && o.pair) { for (var p = o.pair; p < o.pair + o.span; p++) set[p] = true; }
+      if (o.kind === 'class' && o.pair) { for (var p = o.pair; p < o.pair + o.span; p++) { set[p] = true; if (tk && impOcc(o)) imp[p] = o.type; } }
       else if (o.kind === 'event') cats[o.cat] = true;
+      else if (tk && impOcc(o)) own[o.type] = true;
       else if (!cls) cls = o.type;
     });
     var dots = EVENT_CATS.filter(function (c) { return cats[c.id]; }).map(function (c) { return '<i class="mo-dot cat-' + c.id + '"></i>'; });
@@ -2022,21 +2037,22 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     var runs = [];
     Object.keys(set).map(Number).sort(function (a, b) { return a - b; }).forEach(function (p) {
       var r = runs[runs.length - 1];
-      if (r && p === r[1] + 1) r[1] = p; else runs.push([p, p]);
+      if (r && p === r[1] + 1 && r[2] === imp[p]) r[1] = p; else runs.push([p, p, imp[p]]);
     });
-    var html = runs.slice(0, 3).map(function (r) { return '<b>' + (r[0] === r[1] ? r[0] : r[0] + '–' + r[1]) + '</b>'; }).join('')
-      + (runs.length > 3 ? '<b>…</b>' : '') + dots.slice(0, 3).join('') + (dots.length > 3 ? '<b>+</b>' : '');
+    var html = runs.slice(0, 3).map(function (r) { return '<b' + (r[2] ? ' class="is-imp hl-' + r[2] + '"' : '') + '>' + (r[0] === r[1] ? r[0] : r[0] + '–' + r[1]) + '</b>'; }).join('')
+      + (runs.length > 3 ? '<b>…</b>' : '') + Object.keys(own).map(function (t) { return '<b class="is-imp hl-' + t + '">' + CT[t].abbr.replace('.', '') + '</b>'; }).join('') + dots.slice(0, 3).join('') + (dots.length > 3 ? '<b>+</b>' : '');
     return { html: html, dl: dl };
   }
   function moAria(k, its, hol) {
-    var cls = 0, ev = 0, dl = 0, parts = [], evn = [];
+    var cls = 0, ev = 0, dl = 0, parts = [], evn = [], imps = [];
     its.forEach(function (o) {
       if (o.kind === 'deadline') { if (!o.done) dl++; return; }
       if (o.cancelled) return;
+      if (impOcc(o)) { var im = CT[o.type].name.toLowerCase(); if (imps.indexOf(im) < 0) imps.push(im); }
       if (o.kind === 'class') cls++;
       else { ev++; var nm = EC[o.cat].name.toLowerCase(); if (evn.indexOf(nm) < 0) evn.push(nm); }
     });
-    if (cls) parts.push(cls + ' ' + plural(cls, 'занятие', 'занятия', 'занятий'));
+    if (cls) parts.push(cls + ' ' + plural(cls, 'занятие', 'занятия', 'занятий') + (imps.length ? ' (' + imps.join(', ') + ')' : ''));
     if (ev) parts.push(ev + ' ' + plural(ev, 'мероприятие', 'мероприятия', 'мероприятий') + ' (' + evn.join(', ') + ')');
     if (dl) parts.push(dl + ' ' + plural(dl, 'срок', 'срока', 'сроков'));
     return fmtLong(k) + (hol ? ', ' + hol : '') + ', ' + (parts.length ? parts.join(', ') : 'записей нет');
@@ -2149,7 +2165,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
       h += '<button type="button" class="tkb-next ' + markCls(ahead) + '" data-open="' + esc(ahead.key) + '" data-fk="tb:n" aria-label="' + esc('Ближайшее, ' + cd + ': ' + ariaOcc(ahead)) + '">'
         + '<span class="tkb-k">Ближайшее</span>'
         + '<span class="tkb-cd' + (/\d/.test(cd) ? '' : ' is-word') + '"><span class="tkb-cw">' + esc(cd).replace(/\d+/g, '<b class="tkb-d">$&</b>') + '</span></span>'
-        + '<span class="tkb-ev"><b class="tkb-at">' + esc(at) + '</b><span class="tkb-t">' + esc(ahead.title) + '</span>' + (ahead.room ? '<span class="tkb-r">' + esc(ahead.room) + '</span>' : '') + '</span>'
+        + '<span class="tkb-ev"><b class="tkb-at">' + esc(at) + '</b><span class="tkb-t">' + (impOcc(ahead) ? '<b class="tkb-imp">' + esc(CT[ahead.type].name) + '</b> ' : '') + esc(ahead.title) + '</span>' + (ahead.room ? '<span class="tkb-r">' + esc(ahead.room) + '</span>' : '') + '</span>'
         + '</button>';
     } else h += '<div class="tkb-next is-empty"><span class="tkb-k">Ближайшее</span><span class="tkb-cd is-word"><span class="tkb-cw">пусто</span></span><span class="tkb-ev"><span class="tkb-t">Записей на два месяца вперёд нет</span></span></div>';
     // под сроками — не «открыть», а полезное: сколько просрочено или когда ближайший
@@ -2197,7 +2213,7 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
             + '</button>';
           continue;
         }
-        var shown = its.slice(0, 3), more = its.length - shown.length;
+        var shown = moShown(its), more = its.length - shown.length;
         h += '<button type="button" class="' + cls + '" data-goto="' + k + '" data-fk="g:' + k + '"' + (k === today ? ' aria-current="date"' : '')
           + ' aria-label="' + esc(fmtLong(k) + (hol ? ', ' + hol : '') + (its.length ? ', записей: ' + its.length : '')) + '">'
           + '<span class="mo-n' + (k === today ? ' ring' : '') + '">' + d.getDate() + '</span>'
@@ -2210,7 +2226,9 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-d
     if (compact) {
       var mk = keyOf(new Date(y, m, 1)), mEnd = keyOf(new Date(y, m + 1, 0)), seen = {};
       occ.forEach(function (o) { if (o.kind === 'event' && !o.cancelled && o.date >= mk && o.date <= mEnd) seen[o.cat] = true; });
+      var impT = curStyle() !== 'tokyo' ? [] : ['zach', 'exam'].filter(function (t) { return occ.some(function (o) { return impOcc(o) && o.type === t && o.date >= mk && o.date <= mEnd; }); });
       h += '<p class="mo-legend" aria-hidden="true"><span><span class="mo-sum"><b>1–2</b></span>номера пар</span>'
+        + impT.map(function (t) { return '<span><span class="mo-sum"><b class="is-imp hl-' + t + '">2</b></span>' + CT[t].name.toLowerCase() + '</span>'; }).join('')
         + EVENT_CATS.filter(function (c) { return seen[c.id]; }).map(function (c) { return '<span><i class="mo-dot cat-' + c.id + '"></i>' + c.name.toLowerCase() + '</span>'; }).join('')
         + '<span><i class="mo-corner"></i>срок</span></p>' + monthAgenda(S.cursor);
     }
